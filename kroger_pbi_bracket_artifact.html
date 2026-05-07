@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{background:#07101e;font-family:'Oswald',sans-serif;min-height:100vh;}
+.wrap{background:#07101e;min-height:100vh;padding:0 0 30px;}
+.header{background:linear-gradient(180deg,#0d1f3c 0%,#07101e 100%);border-bottom:2px solid #e8820c;padding:14px 20px 10px;text-align:center;}
+.header-inner{display:flex;align-items:center;justify-content:center;gap:14px;}
+.bball{width:40px;height:40px;flex-shrink:0;}
+.main-title{font-size:26px;font-weight:700;color:#fff;letter-spacing:0.07em;text-transform:uppercase;line-height:1;}
+.sub-title{font-size:13px;font-weight:400;color:#e8820c;letter-spacing:0.14em;text-transform:uppercase;margin-top:2px;}
+.hint{font-size:10px;color:#3a5070;text-align:center;padding:6px 0 2px;letter-spacing:0.04em;}
+.bracket-scroll{overflow-x:auto;padding:10px 12px 6px;}
+.bracket-outer{display:flex;align-items:flex-start;min-width:2000px;gap:0;}
+.left-half{display:flex;flex-direction:column;flex:1;min-width:0;}
+.right-half{display:flex;flex-direction:column;flex:1;min-width:0;}
+.region-block{display:flex;flex-direction:column;margin-bottom:4px;}
+.region-hdr{text-align:center;padding:5px 6px 3px;}
+.region-name{font-size:15px;font-weight:700;color:#e8820c;text-transform:uppercase;letter-spacing:0.1em;}
+.region-sub{font-size:9px;color:#5a7090;font-style:italic;margin-top:2px;line-height:1.4;padding:0 8px;}
+.region-line{height:1px;background:linear-gradient(90deg,transparent,#e8820c,transparent);margin:3px 0 5px;}
+.region-sep{border:none;border-top:1px dashed #1a2a3c;margin:8px 4px 10px;}
+.rounds-left{display:flex;flex-direction:row;align-items:stretch;position:relative;}
+.rounds-right{display:flex;flex-direction:row-reverse;align-items:stretch;position:relative;}
+.rcol{display:flex;flex-direction:column;}
+.rhdr{font-size:8px;font-weight:600;color:#4a6080;text-align:center;letter-spacing:0.07em;text-transform:uppercase;padding:0 2px 4px;border-bottom:1px solid #0e1e32;margin-bottom:3px;}
+.matchup{display:flex;flex-direction:column;position:relative;margin:6px 0;}
+.slot{display:flex;align-items:center;gap:5px;padding:5px 8px;border:0.5px solid #1e3050;border-left:3px solid #1e3050;cursor:pointer;font-size:13px;font-weight:600;background:#0c1828;transition:all 0.12s;min-height:28px;user-select:none;color:#d0e4ff;line-height:1.2;white-space:nowrap;}
+.slot:first-child{border-bottom:none;}
+.slot:last-child{border-top:none;}
+.slot:hover{background:#162236;border-left-color:#e8820c;color:#fff;}
+.slot.won{background:#0d2218;border-left:3px solid #e8820c;border-top:0.5px solid #2a5030;border-bottom:0.5px solid #2a5030;border-right:0.5px solid #2a5030;color:#fff;}
+.slot.won .sd{background:#e8820c;color:#07101e;font-weight:700;}
+.slot.empty{color:#253545;cursor:default;background:#080e18;border-color:#111e2e;border-left-color:#111e2e;}
+.slot.bye{background:#080e18;border-left-color:#2a3a50;color:#3a5060;cursor:default;font-style:italic;}
+.slot.bye .sd{background:#0e1a28;color:#2a3a4a;}
+.slot-mid{height:1px;background:#0e1e32;}
+.sd{font-size:8px;font-weight:700;background:#162030;border-radius:2px;padding:1px 4px;min-width:16px;text-align:center;color:#6a80a0;flex-shrink:0;}
+.sn{flex:1;overflow:hidden;text-overflow:ellipsis;}
+.sc{font-family:'Share Tech Mono',monospace;font-size:12px;color:#f0c040;background:#0a0800;border:1px solid #3a2800;border-radius:2px;padding:1px 5px;min-width:26px;text-align:center;flex-shrink:0;letter-spacing:0.05em;}
+.slot.won .sc{color:#ffe080;border-color:#5a4000;}
+.matchup-card{background:#0e1e30;border:1px solid #1e3050;border-radius:3px;overflow:hidden;box-shadow:0 0 8px rgba(30,48,80,0.6);transition:box-shadow 0.2s;}
+.matchup-card:hover{box-shadow:0 0 14px rgba(232,130,12,0.2);border-color:#2a4060;}
+.matchup-card.has-winner{border-color:#1e4030;box-shadow:0 0 10px rgba(20,80,40,0.3);}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-width:220px;padding:0 8px;padding-top:28px;}
+.ff-header{text-align:center;margin-bottom:10px;}
+.trophy-wrap{margin-bottom:5px;}
+.ff-title{font-size:12px;font-weight:700;color:#e8820c;letter-spacing:0.14em;text-transform:uppercase;}
+.ff-year{font-size:9px;color:#4a6070;letter-spacing:0.1em;margin-top:1px;}
+.bracket-stage{width:100%;margin-bottom:5px;}
+.stage-label{font-size:8px;font-weight:600;color:#4a6070;text-align:center;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:3px;}
+.stage-matchup{border:0.5px solid #2a3a50;border-radius:3px;overflow:hidden;box-shadow:0 0 10px rgba(30,50,80,0.5);}
+.stage-slot{display:flex;align-items:center;gap:5px;padding:6px 10px;background:#0c1828;font-size:13px;font-weight:600;color:#d0e4ff;min-height:30px;cursor:pointer;transition:all 0.12s;user-select:none;}
+.stage-slot:first-child{border-bottom:0.5px solid #1e3050;}
+.stage-slot:hover{background:#162236;color:#fff;}
+.stage-slot.won{background:#0d2218;color:#fff;border-left:3px solid #e8820c;}
+.stage-slot.won .sd{background:#e8820c;color:#07101e;}
+.stage-slot.empty{color:#253545;cursor:default;background:#080e18;}
+.champ-stage .stage-label{color:#b090e8;}
+.champ-stage .stage-matchup{border-color:#534ab7;box-shadow:0 0 14px rgba(80,60,180,0.3);}
+.champ-stage .stage-slot{background:#10102a;color:#c0a8f8;}
+.champ-stage .stage-slot.won{background:#18184a;color:#e0d0ff;}
+.champ-winner{margin-top:6px;text-align:center;padding:8px 14px;background:#1a1a40;border:1px solid #8060d0;border-radius:3px;box-shadow:0 0 16px rgba(120,80,200,0.3);}
+.champ-winner-lbl{font-size:8px;font-weight:600;color:#e8820c;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:4px;}
+.champ-winner-name{font-size:13px;font-weight:700;color:#d4c0ff;}
+.champ-winner-seed{display:inline-block;font-size:9px;background:#6040b0;color:#fff;padding:1px 6px;border-radius:2px;margin-right:5px;}
+.reset-btn{display:block;margin:12px auto 0;font-family:'Oswald',sans-serif;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;padding:6px 22px;border:1px solid #e8820c;border-radius:2px;background:transparent;color:#e8820c;cursor:pointer;transition:all 0.15s;}
+.reset-btn:hover{background:#e8820c;color:#07101e;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="header">
+  <div class="header-inner">
+    <svg class="bball" viewBox="0 0 40 40" fill="none">
+      <circle cx="20" cy="20" r="19" fill="#c05010" stroke="#e8820c" stroke-width="1.2"/>
+      <path d="M20 1 Q25 11 25 20 Q25 29 20 39" stroke="#1a0800" stroke-width="1.5" fill="none"/>
+      <path d="M20 1 Q15 11 15 20 Q15 29 20 39" stroke="#1a0800" stroke-width="1.5" fill="none"/>
+      <path d="M1 20 Q11 15 20 15 Q29 15 39 20" stroke="#1a0800" stroke-width="1.5" fill="none"/>
+      <path d="M1 20 Q11 25 20 25 Q29 25 39 20" stroke="#1a0800" stroke-width="1.5" fill="none"/>
+      <circle cx="20" cy="20" r="19" fill="none" stroke="#e8820c" stroke-width="1"/>
+    </svg>
+    <div>
+      <div class="main-title">Kroger Power BI</div>
+      <div class="sub-title">March Madness &nbsp;·&nbsp; 2026</div>
+    </div>
+  </div>
+</div>
+<div class="hint">Single-click to advance &nbsp;&middot;&nbsp; Double-click to send back</div>
+<div class="bracket-scroll"><div id="bracket"></div></div>
+<button class="reset-btn" onclick="resetBracket()">&#x21BA; Reset Bracket</button>
+</div>
+<script>
+function parseName(e){
+  if(e==='BYE@bye.com')return'BYE';
+  const p=e.split('@')[0].split('.');
+  const sp={iv:'IV',ii:'II',iii:'III'};
+  return p.map(s=>{
+    s=s.replace(/\d+$/,'');if(!s)return'';
+    const l=s.toLowerCase();
+    if(sp[l])return sp[l];
+    if(/^O[A-Z]/.test(s))return"O'"+s.slice(1).charAt(0).toUpperCase()+s.slice(2).toLowerCase();
+    return s.charAt(0).toUpperCase()+s.slice(1).toLowerCase();
+  }).filter(Boolean).join(' ');
+}
+
+const raw=[
+  "Nathaniel.Hemmert1@pepsico.com","chad.slyman@pepsico.com","Ryan.Volmert@pepsico.com","Grace.McGinnis@pepsico.com",
+  "Michael.J.Paul@pepsico.com","Sara.Herman@pepsico.com","Lars.Murray@pepsico.com","Katie.Moore@pepsico.com",
+  "Sean.Bishop@pepsico.com","Jeremy.Schmid@pepsico.com","Michael.Rogers4@pepsico.com","Tej.Evans@pepsico.com",
+  "Alex.Hyland1@pepsico.com","Kaitlin.Glasl@pepsico.com","David.Sklar@pepsico.com","Demetrius.Beverly@pepsico.com",
+  "Matt.Spires@pepsico.com","Craig.Howard@pepsico.com","Shaun.Albert@pepsico.com","Zane.Champon@pepsico.com",
+  "Maria.Huberfeld@pepsico.com","jason.dawson@pepsico.com","Daniela.Quiroga@pepsico.com","Bill.Maurer@pepsico.com",
+  "MATTHEW.KRUEGER@pepsico.com","Ryan.Northcutt2@pepsico.com","Rachel.Burr1@pepsico.com","Rosemary.Schuh@pepsico.com",
+  "Abigail.Myers@pepsico.com","Ayanna.El@PEPSICO.COM","Michele.Tirschek@pepsico.com","Allison.Frost@pepsico.com",
+  "Emily.Rumley@pepsico.com","Jacqueline.Rakoczy@pepsico.com","Richard.Fowlin@pepsico.com","Jessica.Blair1@pepsico.com",
+  "Kolten.Rosin@pepsico.com","BYE@bye.com","Olivia.Oles@pepsico.com","Kierra.Hardaway@pepsico.com",
+  "Brian.McHale@pepsico.com","Amy.Thornton@pepsico.com","brandon.miller@pepsico.com","Brittanie.Wade@pepsico.com",
+  "Nathan.Post@pepsico.com","Lewis.BirdIv@pepsico.com","Timothy.Farrier1@pepsico.com","Jo.Hirlinger@pepsico.com",
+  "Paul.Tidei@pepsico.com","Greg.Rodriguez@pepsico.com","Sydney.Grossman@pepsico.com","Larissa.Jarvis@pepsico.com",
+  "Clare.Topper@pepsico.com","Mark.Speier@pepsico.com","Robert.Torres1@pepsico.com","ayse.aydin@pepsico.com",
+  "Erasmo.ValdezIi@pepsico.com","Jeremy.Xu@pepsico.com","Eric.Schieber@pepsico.com","Amber.Williams1@pepsico.com",
+  "Scott.OBrien@pepsico.com","Nick.Hauser@pepsico.com","Sarah.Robinson@pepsico.com","Lauren.Watkins@pepsico.com"
+];
+
+const scores={
+  "nathaniel.hemmert1@pepsico.com":46,"chad.slyman@pepsico.com":0,"ryan.volmert@pepsico.com":5,"grace.mcginnis@pepsico.com":34,
+  "michael.j.paul@pepsico.com":0,"sara.herman@pepsico.com":12,"lars.murray@pepsico.com":0,"katie.moore@pepsico.com":14,
+  "sean.bishop@pepsico.com":22,"jeremy.schmid@pepsico.com":25,"michael.rogers4@pepsico.com":15,"tej.evans@pepsico.com":0,
+  "alex.hyland1@pepsico.com":3,"kaitlin.glasl@pepsico.com":4,"david.sklar@pepsico.com":23,"demetrius.beverly@pepsico.com":0,
+  "matt.spires@pepsico.com":7,"craig.howard@pepsico.com":0,"shaun.albert@pepsico.com":0,"zane.champon@pepsico.com":6,
+  "maria.huberfeld@pepsico.com":36,"jason.dawson@pepsico.com":25,"daniela.quiroga@pepsico.com":0,"bill.maurer@pepsico.com":14,
+  "matthew.krueger@pepsico.com":0,"ryan.northcutt2@pepsico.com":0,"rachel.burr1@pepsico.com":2,"rosemary.schuh@pepsico.com":31,
+  "abigail.myers@pepsico.com":24,"ayanna.el@pepsico.com":1,"michele.tirschek@pepsico.com":41,"allison.frost@pepsico.com":0,
+  "emily.rumley@pepsico.com":8,"jacqueline.rakoczy@pepsico.com":2,"richard.fowlin@pepsico.com":0,"jessica.blair1@pepsico.com":0,
+  "kolten.rosin@pepsico.com":0,"olivia.oles@pepsico.com":0,"kierra.hardaway@pepsico.com":0,
+  "brian.mchale@pepsico.com":29,"amy.thornton@pepsico.com":0,"brandon.miller@pepsico.com":0,"brittanie.wade@pepsico.com":0,
+  "nathan.post@pepsico.com":23,"lewis.birdiv@pepsico.com":0,"timothy.farrier1@pepsico.com":0,"jo.hirlinger@pepsico.com":0,
+  "paul.tidei@pepsico.com":2,"greg.rodriguez@pepsico.com":0,"sydney.grossman@pepsico.com":26,"larissa.jarvis@pepsico.com":0,
+  "clare.topper@pepsico.com":6,"mark.speier@pepsico.com":1,"robert.torres1@pepsico.com":0,"ayse.aydin@pepsico.com":0,
+  "erasmo.valdezii@pepsico.com":17,"jeremy.xu@pepsico.com":9,"eric.schieber@pepsico.com":19,"amber.williams1@pepsico.com":2,
+  "scott.obrien@pepsico.com":0,"nick.hauser@pepsico.com":0,"sarah.robinson@pepsico.com":0,"lauren.watkins@pepsico.com":11
+};
+const scoresR32={
+  "nathaniel.hemmert1@pepsico.com":16,"erasmo.valdezii@pepsico.com":2,"abigail.myers@pepsico.com":15,"matthew.krueger@pepsico.com":0,
+  "nathan.post@pepsico.com":17,"sean.bishop@pepsico.com":1,"alex.hyland1@pepsico.com":3,"maria.huberfeld@pepsico.com":13,
+  "chad.slyman@pepsico.com":5,"jacqueline.rakoczy@pepsico.com":0,"craig.howard@pepsico.com":0,"kaitlin.glasl@pepsico.com":0,
+  "jason.dawson@pepsico.com":16,"jeremy.schmid@pepsico.com":10,"ryan.northcutt2@pepsico.com":1,"sara.herman@pepsico.com":3,
+  "ryan.volmert@pepsico.com":3,"eric.schieber@pepsico.com":34,"michele.tirschek@pepsico.com":28,"shaun.albert@pepsico.com":0,
+  "sydney.grossman@pepsico.com":0,"michael.rogers4@pepsico.com":15,"daniela.quiroga@pepsico.com":0,"rachel.burr1@pepsico.com":0,
+  "grace.mcginnis@pepsico.com":2,"allison.frost@pepsico.com":1,"zane.champon@pepsico.com":6,"demetrius.beverly@pepsico.com":0,
+  "bill.maurer@pepsico.com":0,"tej.evans@pepsico.com":0,"rosemary.schuh@pepsico.com":2,"katie.moore@pepsico.com":0
+};
+const scoresS16={
+  "nathaniel.hemmert1@pepsico.com":11,"nathan.post@pepsico.com":8,"maria.huberfeld@pepsico.com":38,"erasmo.valdezii@pepsico.com":0,
+  "chad.slyman@pepsico.com":16,"kaitlin.glasl@pepsico.com":0,"jason.dawson@pepsico.com":0,"sara.herman@pepsico.com":1,
+  "michele.tirschek@pepsico.com":4,"shaun.albert@pepsico.com":0,"michael.rogers4@pepsico.com":3,"eric.schieber@pepsico.com":19,
+  "grace.mcginnis@pepsico.com":4,"zane.champon@pepsico.com":0,"tej.evans@pepsico.com":0,"rosemary.schuh@pepsico.com":20
+};
+const scoresE8={
+  "nathaniel.hemmert1@pepsico.com":18,"maria.huberfeld@pepsico.com":40,
+  "chad.slyman@pepsico.com":17,"sara.herman@pepsico.com":2,
+  "michele.tirschek@pepsico.com":35,"eric.schieber@pepsico.com":24,
+  "grace.mcginnis@pepsico.com":23,"rosemary.schuh@pepsico.com":9
+};
+const scoresFF={
+  "maria.huberfeld@pepsico.com":49,"chad.slyman@pepsico.com":44,
+  "michele.tirschek@pepsico.com":44,"grace.mcginnis@pepsico.com":49
+};
+function getScore(email,round){
+  const e=email.toLowerCase();
+  if(round===4)return scoresFF[e]??0;
+  if(round===3)return scoresE8[e]??0;
+  if(round===2)return scoresS16[e]??0;
+  if(round===1)return scoresR32[e]??0;
+  return scores[e]??0;
+}
+
+const e8Winners={
+  0:["Nathaniel.Hemmert1@pepsico.com","Maria.Huberfeld@pepsico.com"],
+  1:["chad.slyman@pepsico.com","Sara.Herman@pepsico.com"],
+  2:["Michele.Tirschek@pepsico.com","Eric.Schieber@pepsico.com"],
+  3:["Grace.McGinnis@pepsico.com","Rosemary.Schuh@pepsico.com"]
+};
+const ffWinners={0:"Maria.Huberfeld@pepsico.com",1:"chad.slyman@pepsico.com",2:"Michele.Tirschek@pepsico.com",3:"Grace.McGinnis@pepsico.com"};
+const champSlots=["Maria.Huberfeld@pepsico.com","Grace.McGinnis@pepsico.com"];
+const r32Winners={
+  0:["Nathaniel.Hemmert1@pepsico.com","Abigail.Myers@pepsico.com","Nathan.Post@pepsico.com","Alex.Hyland1@pepsico.com","Maria.Huberfeld@pepsico.com","Sean.Bishop@pepsico.com","MATTHEW.KRUEGER@pepsico.com","Erasmo.ValdezIi@pepsico.com"],
+  1:["chad.slyman@pepsico.com","Jacqueline.Rakoczy@pepsico.com","Craig.Howard@pepsico.com","Kaitlin.Glasl@pepsico.com","jason.dawson@pepsico.com","Jeremy.Schmid@pepsico.com","Ryan.Northcutt2@pepsico.com","Sara.Herman@pepsico.com"],
+  2:["Ryan.Volmert@pepsico.com","Michele.Tirschek@pepsico.com","Shaun.Albert@pepsico.com","Sydney.Grossman@pepsico.com","Daniela.Quiroga@pepsico.com","Michael.Rogers4@pepsico.com","Rachel.Burr1@pepsico.com","Eric.Schieber@pepsico.com"],
+  3:["Grace.McGinnis@pepsico.com","Allison.Frost@pepsico.com","Zane.Champon@pepsico.com","Demetrius.Beverly@pepsico.com","Bill.Maurer@pepsico.com","Tej.Evans@pepsico.com","Rosemary.Schuh@pepsico.com","Katie.Moore@pepsico.com"]
+};
+const s16Winners={
+  0:["Nathaniel.Hemmert1@pepsico.com","Nathan.Post@pepsico.com","Maria.Huberfeld@pepsico.com","Erasmo.ValdezIi@pepsico.com"],
+  1:["chad.slyman@pepsico.com","Kaitlin.Glasl@pepsico.com","jason.dawson@pepsico.com","Sara.Herman@pepsico.com"],
+  2:["Michele.Tirschek@pepsico.com","Shaun.Albert@pepsico.com","Michael.Rogers4@pepsico.com","Eric.Schieber@pepsico.com"],
+  3:["Grace.McGinnis@pepsico.com","Zane.Champon@pepsico.com","Tej.Evans@pepsico.com","Rosemary.Schuh@pepsico.com"]
+};
+const regionDefs=[
+  {name:"Customer Connection Region",sub:"Are we Kroger's best supplier?"},
+  {name:"Company Influence Region",sub:"Are we maximizing our influence to grow our fair share?"},
+  {name:"Communication Excellence Region",sub:"Are we 10x10 \u2014 communicating 10 times, in 10 ways, with clarity and consistency?"},
+  {name:"Commitment to Win Region",sub:"Are we prepared to win\u2014doing everything possible before game day?"}
+];
+const bo=[0,15,7,8,4,11,3,12,5,10,2,13,6,9,1,14];
+const divTeams=[[],[],[],[]];
+raw.forEach((e,i)=>{divTeams[i%4].push({seed:Math.floor(i/4)+1,name:parseName(e),email:e});});
+const divisions=divTeams.map((dt,di)=>({...regionDefs[di],teams:bo.map(i=>dt[i])}));
+
+let S={};
+function initState(){
+  S={rounds:{},ff:{slots:[null,null,null,null]},champ:{slots:[null,null]},champion:null};
+  divisions.forEach((d,di)=>{for(let r=0;r<4;r++){const n=16>>r;for(let i=0;i<n;i++)S.rounds[`${di}-${r}-${i}`]=r===0?d.teams[i]:null;}});
+  [0,1,2,3].forEach(di=>{r32Winners[di].forEach((email,mi)=>{const team=divisions[di].teams.find(t=>t.email.toLowerCase()===email.toLowerCase());if(team)S.rounds[`${di}-1-${mi}`]=team;});});
+  [0,1,2,3].forEach(di=>{s16Winners[di].forEach((email,mi)=>{const team=divisions[di].teams.find(t=>t.email.toLowerCase()===email.toLowerCase());if(team)S.rounds[`${di}-2-${mi}`]=team;});});
+  [0,1,2,3].forEach(di=>{e8Winners[di].forEach((email,mi)=>{const team=divisions[di].teams.find(t=>t.email.toLowerCase()===email.toLowerCase());if(team)S.rounds[`${di}-3-${mi}`]=team;});});
+  [0,1,2,3].forEach(di=>{const email=ffWinners[di];const team=divisions[di].teams.find(t=>t.email.toLowerCase()===email.toLowerCase());if(team)S.ff.slots[di]=team;});
+  champSlots.forEach((email,si)=>{let found=null;for(let d=0;d<4;d++){found=found||divisions[d].teams.find(t=>t.email.toLowerCase()===email.toLowerCase());}if(found)S.champ.slots[si]=found;});
+}
+const g=(di,r,i)=>S.rounds[`${di}-${r}-${i}`]||null;
+
+function advance(di,r,m,s){
+  const t=g(di,r,m*2+s);if(!t)return;
+  if(r===3){const old=S.ff.slots[di];S.ff.slots[di]=t;const side=di<=1?0:1;if(old&&S.champ.slots[side]&&S.champ.slots[side].name===old.name){S.champ.slots[side]=null;if(S.champion&&S.champion.name===old.name)S.champion=null;}render();return;}
+  const nr=r+1,nm=Math.floor(m/2),ns=m%2,nk=`${di}-${nr}-${nm*2+ns}`;
+  const prev=S.rounds[nk];S.rounds[nk]=t;clearDown(di,nr,nm,prev);render();
+}
+function sendBack(di,r,m,s){
+  if(r===0)return;
+  const t=g(di,r,m*2+s);if(!t)return;
+  S.rounds[`${di}-${r}-${m*2+s}`]=null;clearDown(di,r,m,t);
+  if(S.ff.slots[di]&&S.ff.slots[di].name===t.name){const side=di<=1?0:1;S.ff.slots[di]=null;if(S.champ.slots[side]&&S.champ.slots[side].name===t.name){S.champ.slots[side]=null;if(S.champion&&S.champion.name===t.name)S.champion=null;}}
+  render();
+}
+function advanceFF(side,idx){const t=(side===0?[S.ff.slots[0],S.ff.slots[1]]:[S.ff.slots[2],S.ff.slots[3]])[idx];if(!t)return;const old=S.champ.slots[side];S.champ.slots[side]=t;if(S.champion&&old&&S.champion.name===old.name)S.champion=null;render();}
+function sendBackFF(side,idx){const i=side===0?idx:2+idx;const t=S.ff.slots[i];if(!t)return;if(S.champ.slots[side]&&S.champ.slots[side].name===t.name){S.champ.slots[side]=null;if(S.champion&&S.champion.name===t.name)S.champion=null;}render();}
+function advanceChamp(idx){const t=S.champ.slots[idx];if(!t)return;S.champion=t;render();}
+function sendBackChamp(idx){S.champion=null;render();}
+function clearDown(di,r,m,d){
+  if(r>3||!d)return;
+  const nm=Math.floor(m/2),ns=m%2,nk=`${di}-${r+1}-${nm*2+ns}`;
+  if(r+1>3){if(S.ff.slots[di]&&S.ff.slots[di].name===d.name){const side=di<=1?0:1;S.ff.slots[di]=null;if(S.champ.slots[side]&&S.champ.slots[side].name===d.name){S.champ.slots[side]=null;if(S.champion&&S.champion.name===d.name)S.champion=null;}}return;}
+  const c=S.rounds[nk];if(c&&c.name===d.name){S.rounds[nk]=null;clearDown(di,r+1,nm,d);}
+}
+function resetBracket(){initState();render();}
+function isWon(di,r,m,s){
+  const t=g(di,r,m*2+s);if(!t)return false;
+  if(r===3)return S.ff.slots[di]&&S.ff.slots[di].name===t.name;
+  const nm=Math.floor(m/2),ns=m%2,nx=S.rounds[`${di}-${r+1}-${nm*2+ns}`];
+  return nx&&nx.name===t.name;
+}
+function mkSlotEl(team,won,onclick,ondblclick,round){
+  const el=document.createElement('div');
+  if(!team){el.className='slot empty';el.innerHTML='<span class="sd">-</span><span class="sn" style="color:#253545">TBD</span>';return el;}
+  if(team.name==='BYE'){el.className='slot bye';el.innerHTML='<span class="sd">\u2014</span><span class="sn">BYE</span>';return el;}
+  el.className='slot'+(won?' won':'');
+  const showScore=(round===0||round===1||round===2||round===3)&&team.email;
+  const scoreHtml=showScore?`<span class="sc">${getScore(team.email,round)}</span>`:'';
+  el.innerHTML=`<span class="sd">${team.seed}</span><span class="sn">${team.name}</span>${scoreHtml}`;
+  let timer=null;
+  el.addEventListener('click',()=>{if(timer){clearTimeout(timer);timer=null;return;}timer=setTimeout(()=>{timer=null;onclick();},210);});
+  el.addEventListener('dblclick',e=>{e.preventDefault();if(timer){clearTimeout(timer);timer=null;}ondblclick();});
+  return el;
+}
+function mkStageSlot(team,won,onclick,ondblclick,round){
+  const el=document.createElement('div');
+  el.className='stage-slot'+(won?' won':'')+((!team)?' empty':'');
+  if(team){
+    const sc=(round!==undefined&&team.email)?getScore(team.email,round):null;
+    const scoreHtml=sc!==null?`<span class="sc">${sc}</span>`:'';
+    el.innerHTML=`<span class="sd">${team.seed}</span><span class="sn">${team.name}</span>${scoreHtml}`;
+    let timer=null;
+    el.addEventListener('click',()=>{if(timer){clearTimeout(timer);timer=null;return;}timer=setTimeout(()=>{timer=null;onclick();},210);});
+    el.addEventListener('dblclick',e=>{e.preventDefault();if(timer){clearTimeout(timer);timer=null;}ondblclick();});
+  }else{el.innerHTML='<span class="sn" style="color:#253545;font-size:10px;">TBD</span>';}
+  return el;
+}
+const rLabels=['R64','R32','S16','Elite 8'];
+const rWidths=[195,178,172,168];
+function buildRegionRounds(di,reversed){
+  const wrapper=document.createElement('div');
+  wrapper.className=reversed?'rounds-right':'rounds-left';
+  const cols=[];
+  for(let r=0;r<4;r++){
+    const col=document.createElement('div');col.className='rcol';
+    col.style.cssText=`min-width:${rWidths[r]}px;width:${rWidths[r]}px;display:flex;flex-direction:column;`;
+    const hdr=document.createElement('div');hdr.className='rhdr';hdr.textContent=rLabels[r];col.appendChild(hdr);
+    const body=document.createElement('div');body.style.cssText='flex:1;display:flex;flex-direction:column;justify-content:space-around;position:relative;';
+    const n=8>>r;
+    for(let m=0;m<n;m++){
+      if(r===0&&m>0&&m%2===0){const sp=document.createElement('div');sp.style.cssText='height:14px;flex-shrink:0;';body.appendChild(sp);}
+      const card=document.createElement('div');card.className='matchup-card';
+      const t1=g(di,r,m*2),t2=g(di,r,m*2+1);
+      const w1=isWon(di,r,m,0),w2=isWon(di,r,m,1);
+      if(w1||w2)card.classList.add('has-winner');
+      card.appendChild(mkSlotEl(t1,w1,()=>advance(di,r,m,0),()=>sendBack(di,r,m,0),r));
+      const mid=document.createElement('div');mid.className='slot-mid';card.appendChild(mid);
+      card.appendChild(mkSlotEl(t2,w2,()=>advance(di,r,m,1),()=>sendBack(di,r,m,1),r));
+      const mu=document.createElement('div');mu.className='matchup';mu.appendChild(card);body.appendChild(mu);
+    }
+    col.appendChild(body);wrapper.appendChild(col);cols.push({col,body,r,n});
+  }
+  requestAnimationFrame(()=>requestAnimationFrame(()=>drawConnectors(wrapper,cols,reversed)));
+  return wrapper;
+}
+function drawConnectors(wrapper,cols,reversed){
+  wrapper.querySelectorAll('.conn-svg').forEach(s=>s.remove());
+  const wRect=wrapper.getBoundingClientRect();
+  for(let ci=0;ci<cols.length-1;ci++){
+    const {body:bodyA}=cols[ci];const {body:bodyB,n:nB}=cols[ci+1];
+    const muA=bodyA.querySelectorAll('.matchup');const muB=bodyB.querySelectorAll('.matchup');
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.style.cssText='position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2;';
+    svg.setAttribute('class','conn-svg');
+    for(let mb=0;mb<nB;mb++){
+      const maTop=muA[mb*2],maBot=muA[mb*2+1],mbEl=muB[mb];
+      if(!maTop||!maBot||!mbEl)continue;
+      const rTop=maTop.getBoundingClientRect(),rBot=maBot.getBoundingClientRect(),rMb=mbEl.getBoundingClientRect();
+      const y1=rTop.top+rTop.height/2-wRect.top,y2=rBot.top+rBot.height/2-wRect.top,yMid=(y1+y2)/2;
+      let x1,x2,xMid;
+      if(!reversed){x1=rTop.right-wRect.left;x2=rBot.right-wRect.left;xMid=rMb.left-wRect.left;}
+      else{x1=rTop.left-wRect.left;x2=rBot.left-wRect.left;xMid=rMb.right-wRect.left;}
+      const xHalf=(x1+xMid)/2;
+      const col='#3a6090',w='1.5';
+      function ln(x1,y1,x2,y2){const l=document.createElementNS('http://www.w3.org/2000/svg','line');l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);l.setAttribute('stroke',col);l.setAttribute('stroke-width',w);svg.appendChild(l);}
+      ln(x1,y1,xHalf,y1);ln(x2,y2,xHalf,y2);ln(xHalf,y1,xHalf,y2);ln(xHalf,yMid,xMid,yMid);
+    }
+    wrapper.appendChild(svg);
+  }
+}
+function buildCenter(){
+  const ca=document.createElement('div');ca.className='center';
+  ca.innerHTML=`<div class="ff-header"><div class="trophy-wrap"><svg width="48" height="48" viewBox="0 0 48 48" fill="none"><path d="M14 6h20v16c0 8-5 13-10 14-5-1-10-6-10-14V6z" fill="#c8a020" stroke="#f0c830" stroke-width="1"/><path d="M14 8H7c0 8 4 12 7 13" stroke="#f0c830" stroke-width="1.3" fill="none"/><path d="M34 8h7c0 8-4 12-7 13" stroke="#f0c830" stroke-width="1.3" fill="none"/><rect x="20" y="36" width="8" height="5" fill="#c8a020"/><rect x="14" y="41" width="20" height="4" rx="1" fill="#c8a020" stroke="#f0c830" stroke-width="0.8"/><path d="M20 23l2 5h-5l4 3-2 5 5-3 5 3-2-5 4-3h-5z" fill="#fff8c0" opacity="0.55"/></svg></div><div class="ff-title">Final Four &amp; Championship</div><div class="ff-year">Kroger PBI &middot; 2026</div></div>`;
+  // FF Left
+  const ffL=document.createElement('div');ffL.className='bracket-stage';ffL.innerHTML='<div class="stage-label">Final Four</div>';
+  const ffLmu=document.createElement('div');ffLmu.className='stage-matchup';
+  const fl0=S.ff.slots[0],fl1=S.ff.slots[1];
+  const flw0=S.champ.slots[0]&&fl0&&S.champ.slots[0].name===fl0.name;
+  const flw1=S.champ.slots[0]&&fl1&&S.champ.slots[0].name===fl1.name;
+  ffLmu.appendChild(mkStageSlot(fl0,flw0,()=>advanceFF(0,0),()=>sendBackFF(0,0),4));
+  const d1=document.createElement('div');d1.style.cssText='height:1px;background:#1e3050;';ffLmu.appendChild(d1);
+  ffLmu.appendChild(mkStageSlot(fl1,flw1,()=>advanceFF(0,1),()=>sendBackFF(0,1),4));
+  ffL.appendChild(ffLmu);ca.appendChild(ffL);
+  // Championship
+  const chDiv=document.createElement('div');chDiv.className='bracket-stage champ-stage';chDiv.innerHTML='<div class="stage-label">Championship</div>';
+  const chMu=document.createElement('div');chMu.className='stage-matchup';
+  const ch0=S.champ.slots[0],ch1=S.champ.slots[1];
+  const chw0=S.champion&&ch0&&S.champion.name===ch0.name;
+  const chw1=S.champion&&ch1&&S.champion.name===ch1.name;
+  chMu.appendChild(mkStageSlot(ch0,chw0,()=>advanceChamp(0),()=>sendBackChamp(0)));
+  const d2=document.createElement('div');d2.style.cssText='height:1px;background:#2a2050;';chMu.appendChild(d2);
+  chMu.appendChild(mkStageSlot(ch1,chw1,()=>advanceChamp(1),()=>sendBackChamp(1)));
+  chDiv.appendChild(chMu);ca.appendChild(chDiv);
+  if(S.champion){const cw=document.createElement('div');cw.className='champ-winner';cw.innerHTML=`<div class="champ-winner-lbl">&#127942; Champion</div><div class="champ-winner-name"><span class="champ-winner-seed">${S.champion.seed}</span>${S.champion.name}</div>`;ca.appendChild(cw);}
+  // FF Right
+  const ffR=document.createElement('div');ffR.className='bracket-stage';ffR.style.marginTop='8px';ffR.innerHTML='<div class="stage-label">Final Four</div>';
+  const ffRmu=document.createElement('div');ffRmu.className='stage-matchup';
+  const fr0=S.ff.slots[2],fr1=S.ff.slots[3];
+  const frw0=S.champ.slots[1]&&fr0&&S.champ.slots[1].name===fr0.name;
+  const frw1=S.champ.slots[1]&&fr1&&S.champ.slots[1].name===fr1.name;
+  ffRmu.appendChild(mkStageSlot(fr0,frw0,()=>advanceFF(1,0),()=>sendBackFF(1,0),4));
+  const d3=document.createElement('div');d3.style.cssText='height:1px;background:#1e3050;';ffRmu.appendChild(d3);
+  ffRmu.appendChild(mkStageSlot(fr1,frw1,()=>advanceFF(1,1),()=>sendBackFF(1,1),4));
+  ffR.appendChild(ffRmu);ca.appendChild(ffR);
+  return ca;
+}
+function buildRegion(di,reversed){
+  const block=document.createElement('div');block.className='region-block';
+  const hdr=document.createElement('div');hdr.className='region-hdr';
+  hdr.innerHTML=`<div class="region-name">${divisions[di].name}</div><div class="region-sub">${divisions[di].sub}</div>`;
+  const line=document.createElement('div');line.className='region-line';
+  block.appendChild(hdr);block.appendChild(line);block.appendChild(buildRegionRounds(di,reversed));
+  return block;
+}
+function render(){
+  const container=document.getElementById('bracket');container.innerHTML='';
+  const outer=document.createElement('div');outer.className='bracket-outer';
+  const lh=document.createElement('div');lh.className='left-half';
+  lh.appendChild(buildRegion(0,false));const s1=document.createElement('hr');s1.className='region-sep';lh.appendChild(s1);lh.appendChild(buildRegion(1,false));
+  const rh=document.createElement('div');rh.className='right-half';
+  rh.appendChild(buildRegion(2,true));const s2=document.createElement('hr');s2.className='region-sep';rh.appendChild(s2);rh.appendChild(buildRegion(3,true));
+  outer.appendChild(lh);outer.appendChild(buildCenter());outer.appendChild(rh);
+  container.appendChild(outer);
+}
+initState();render();
+</script>
+</body>
+</html>
